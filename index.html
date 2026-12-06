@@ -95,9 +95,8 @@ alt="Tanyacrylics Logo">
 </section>
 
     
-    <!-- Gallery starts here -->
+ <!-- Gallery starts here -->
 
-    
     <section id="gallery" class="gallery">
 
     <div class="section-title">
@@ -108,33 +107,9 @@ alt="Tanyacrylics Logo">
 
     </div>
 
-    <div class="gallery-grid">
-
-        <div class="art-card">
-            <img src="images/ganesha.jpeg" alt="">
-        </div>
-
-        <div class="art-card">
-            <img src="images/shiva.jpeg" alt="">
-        </div>
-
-        <div class="art-card">
-
-            <img src="images/namastehanuman.jpeg" alt="">
-        </div>
-
-        <div class="art-card">
-            <img src="images/premanand.jpeg" alt="">
-        </div>
-
-        <div class="art-card">
-            <img src="images/cute_kanha.jpeg" alt="">
-        </div>
-        
-        <div class="art-card">
-            <img src="images/ramtexthanuman.jpeg" alt="">
-        </div>
-        
+    <!-- 10-Tile Honeycomb Hexagon Mosaic -->
+    <div class="hex-mosaic-wrapper">
+        <div class="hex-mosaic" id="hexMosaic"></div>
     </div>
 
     <div class="instagram-box">
@@ -263,7 +238,108 @@ alt="Tanyacrylics Logo">
     </svg>
 </span>
 </a>
-    
+
+    <script>
+  // Add 10 or more paintings here (12+ recommended so random swaps always show fresh art)
+  const ARTWORKS = [
+    { src: "images/ganesha.jpeg", title: "Ganesha" },
+    { src: "images/shiva.jpeg", title: "Shiva" },
+    { src: "images/namastehanuman.jpeg", title: "Namaste Hanuman" },
+    { src: "images/premanand.jpeg", title: "Premanand Ji" },
+    { src: "images/cute_kanha.jpeg", title: "Cute Kanha" },
+    { src: "images/ramtexthanuman.jpeg", title: "Ram Text Hanuman" },
+    { src: "images/art7.jpeg", title: "Artwork 7" },
+    { src: "images/art8.jpeg", title: "Artwork 8" },
+    { src: "images/art9.jpeg", title: "Artwork 9" },
+    { src: "images/art10.jpeg", title: "Artwork 10" },
+    { src: "images/art11.jpeg", title: "Artwork 11" },
+    { src: "images/art12.jpeg", title: "Artwork 12" }
+  ];
+
+  // 10-tile honeycomb layout: Row 1 (3), Row 2 (4 interlocking), Row 3 (3)
+  const HONEYCOMB_ROWS = [3, 4, 3];
+  const TOTAL_TILES = 10;
+
+  const hexMosaic = document.getElementById("hexMosaic");
+  let activeIndices = [];
+  let tileElements = [];
+  let isPaused = false;
+
+  function getInitialIndices() {
+    const indices = ARTWORKS.map((_, idx) => idx);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    return indices.slice(0, Math.min(TOTAL_TILES, ARTWORKS.length));
+  }
+
+  function renderHoneycomb() {
+    activeIndices = getInitialIndices();
+    hexMosaic.innerHTML = "";
+    tileElements = [];
+
+    let cursor = 0;
+    HONEYCOMB_ROWS.forEach((rowCount, rowIndex) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = `hex-row ${rowIndex % 2 === 1 ? "hex-row-offset" : ""}`.trim();
+
+      for (let i = 0; i < rowCount && cursor < activeIndices.length; i++) {
+        const art = ARTWORKS[activeIndices[cursor]];
+        const hexOuter = document.createElement("div");
+        hexOuter.className = "hex-border";
+        hexOuter.innerHTML = `
+          <div class="hex-inner">
+            <img src="${art.src}" alt="${art.title}">
+            <div class="hex-caption">${art.title}</div>
+          </div>
+        `;
+        rowEl.appendChild(hexOuter);
+        tileElements.push(hexOuter);
+        cursor++;
+      }
+
+      hexMosaic.appendChild(rowEl);
+    });
+  }
+
+  function rotateRandomHex() {
+    if (isPaused || ARTWORKS.length <= activeIndices.length) return;
+
+    const available = ARTWORKS
+      .map((_, idx) => idx)
+      .filter((idx) => !activeIndices.includes(idx));
+
+    if (available.length === 0) return;
+
+    const slotIdx = Math.floor(Math.random() * tileElements.length);
+    const nextArtIdx = available[Math.floor(Math.random() * available.length)];
+    const nextArt = ARTWORKS[nextArtIdx];
+
+    const tile = tileElements[slotIdx];
+    const img = tile.querySelector("img");
+    const caption = tile.querySelector(".hex-caption");
+
+    const preloader = new Image();
+    preloader.src = nextArt.src;
+    preloader.onload = () => {
+      img.classList.add("is-fading");
+      setTimeout(() => {
+        activeIndices[slotIdx] = nextArtIdx;
+        img.src = nextArt.src;
+        img.alt = nextArt.title;
+        caption.textContent = nextArt.title;
+        img.classList.remove("is-fading");
+      }, 450);
+    };
+  }
+
+  hexMosaic.addEventListener("mouseenter", () => { isPaused = true; });
+  hexMosaic.addEventListener("mouseleave", () => { isPaused = false; });
+
+  renderHoneycomb();
+  setInterval(rotateRandomHex, 3500);
+</script>
 </body>
 
 </html>
